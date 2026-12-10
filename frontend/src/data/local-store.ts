@@ -29,6 +29,37 @@ function readStorage(): Record<string, EntryRow[]> {
 
 let cache: Record<string, EntryRow[]> | null = null
 
+// 跨标签页/窗口同步：补登记在另一个窗口发生时，本窗口的缓存与订阅者也要刷新。
+type StorageListener = (rows: Record<string, EntryRow[]>) => void
+const storageListeners = new Set<StorageListener>()
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY || !event.newValue) return
+    try {
+      const parsed = JSON.parse(event.newValue) as Record<string, EntryRow[]>
+      cache = { ...clone(SEED_ROWS), ...parsed }
+      storageListeners.forEach((listener) => listener(cache as Record<string, EntryRow[]>))
+    } catch {
+      // 忽略无法解析的跨窗口写入
+    }
+  })
+}
+
+export function subscribeEntryChanges(listener: StorageListener): () => void {
+  storageListeners.add(listener)
+  return () => storageListeners.delete(listener)
+}
+
+// 同标签页内任意 saveRows 都会通知订阅者（例如通用登记/动作流转写入仪器行后，
+// 检定复核面板需要立即重算，而不必等刷新或跨窗口 storage 事件）。
+type RowChangeListener = () => void
+const rowChangeListeners = new Set<RowChangeListener>()
+
+export function subscribeRowChanges(listener: RowChangeListener): () => void {
+  rowChangeListeners.add(listener)
+  return () => rowChangeListeners.delete(listener)
+}
+
 export function allRows(): Record<string, EntryRow[]> {
   if (cache === null) {
     cache = readStorage()
@@ -46,6 +77,7 @@ export function saveRows(key: string, rows: EntryRow[]): void {
   if (typeof window !== 'undefined' && window.localStorage) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
   }
+  rowChangeListeners.forEach((listener) => listener())
 }
 
 export function resetRows(key: string): EntryRow[] {

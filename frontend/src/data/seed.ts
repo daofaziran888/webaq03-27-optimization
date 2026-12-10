@@ -1,4 +1,5 @@
 import type { EntryRow } from './types'
+import { SCENARIO_INSTRUMENTS, buildAnalysisRows, buildScenarioReadings } from './scenario-seed'
 
 // 示例数据：首次打开时播种，之后浏览器里的改动优先，重置才会回到这份。
 export const SEED_ROWS: Record<string, EntryRow[]> = {
@@ -741,3 +742,13 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
     }
   ],
 }
+
+// =====================================================
+// 仪器检定状态场景扩展
+// - analysis 替换为恰好 384 条正式分析记录（含 EQ-1 两次实测的特殊笔）
+// - instrument 追加 EQ-1/EQ-2 等同名设备的检定期次（同一编号多行 = 多次检定）
+// - cal_reading 提供可追溯的独立实测读数集合
+// =====================================================
+SEED_ROWS.instrument = [...(SEED_ROWS.instrument ?? []), ...SCENARIO_INSTRUMENTS]
+SEED_ROWS.analysis = buildAnalysisRows()
+SEED_ROWS.cal_reading = buildScenarioReadings()

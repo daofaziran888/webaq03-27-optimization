@@ -9,10 +9,20 @@
 
 import { allRows, listRows, saveRows } from '@/data/local-store'
 import type { EntryRow } from '@/data/types'
+import { buildCalibrationModel } from './calibration'
 
 // =====================================================
 // 类型定义
 // =====================================================
+
+export interface CrossFlowCheckCalibrationRef {
+  /** 精确仪器编号（身份主键，不使用名称） */
+  instrumentNo: string
+  /** 登记编号 */
+  regNo: string
+  /** 检定期次在校准模型中的稳定键 */
+  periodKey: string
+}
 
 export interface CrossFlowCheck {
   /** 唯一键，描述本次检查的语义 id */
@@ -32,6 +42,8 @@ export interface CrossFlowCheck {
   triggerRowId: number
   /** 受影响的 row id 列表 */
   affectedRowIds: number[]
+  /** 仪器检定检查的精确编号/期次引用，用于跳转到检定待办 */
+  calibration?: CrossFlowCheckCalibrationRef
 }
 
 export interface CrossFlowResult {
@@ -352,30 +364,58 @@ export function checkRoomAbnormal(): CrossFlowCheck[] {
 
 /**
  * 9. 仪器检定到期影响分析记录可靠性
- * instrument 检定日期距今 > 365 天视为到期
+ *
+ * 优化后的处理范围：
+ * - 仍以「仪器登记行」为一个检定期次，检定日期距今 > 365 天视为到期（保持既有断言）。
+ * - 影响范围不再是全部分析，而是校准模型中「按仪器编号精确关联、实际使用日期落在该期次
+ *   有效期之外」的读数所属分析；EQ-1/EQ-2 同名时以编号区分，其他仪器与合规读数不受影响。
+ * - 结果携带 calibration 引用，界面可直接跳到对应期次的检定待办。
  */
 export function checkInstrumentCalibration(): CrossFlowCheck[] {
   const checks: CrossFlowCheck[] = []
   const instruments = listRows('instrument').filter((r) => r.status === '已确认')
+  const analysisRows = listRows('analysis')
   const now = today()
   const ms365Days = 365 * 24 * 60 * 60 * 1000
+  const model = buildCalibrationModel()
 
   for (const i of instruments) {
     const calDate = parseDate(String(i['检定日期'] ?? ''))
     if (!calDate) continue
     if (now.getTime() - calDate.getTime() <= ms365Days) continue
 
-    const analyses = listRows('analysis')
+    const instrumentNo = String(i['仪器编号'] ?? '').trim()
+    const instrumentName = String(i['仪器名称'] ?? '').trim()
+    const regNo = String(i['登记编号'] ?? instrumentNo).trim()
+    const periodKey = `instrument:${Number(i.id)}`
+    const period = model.periods.find((p) => p.key === periodKey)
+
+    // 精确范围：优先取模型中该期次的受影响读数；模型缺期次时退回同编号过期读数
+    const finding = model.findings.find((f) => f.period.key === periodKey)
+    const affectedReadings = finding
+      ? finding.affectedReadings
+      : model.readings.filter((r) => r.instrumentNo === instrumentNo && !r.compliant)
+
+    const analysisIdSet = new Set<number>()
+    for (const r of affectedReadings) {
+      const id = Number(r.analysisRowId)
+      if (id && analysisRows.some((a) => Number(a.id) === id)) analysisIdSet.add(id)
+    }
+    const affectedRowIds = [...analysisIdSet]
+
     checks.push({
       id: `instrument-cal-${i.id}`,
       triggerModule: 'instrument',
       targetModule: 'analysis',
       type: '异常触发',
-      summary: `仪器 ${i['仪器名称']} 检定已过期`,
-      detail: `仪器 ${i['仪器名称']}（编号 ${i['仪器编号']}）检定日期 ${i['检定日期']} 已超过一年，影响 ${analyses.length} 条分析记录的可靠性。`,
+      summary: `仪器 ${instrumentNo || instrumentName} 检定已过期`,
+      detail: `仪器编号 ${instrumentNo || '—'}（名称 ${instrumentName || '—'}，登记号 ${regNo}）检定日期 ${i['检定日期']} 已超过一年。`
+        + `已按仪器编号精确关联 ${affectedReadings.length} 条实际读数、${affectedRowIds.length} 条分析记录；`
+        + `同名的其他仪器编号及其合规检测不在本次范围内，可独立办理。`,
       ok: false,
       triggerRowId: Number(i.id),
-      affectedRowIds: analyses.map((a) => Number(a.id)),
+      affectedRowIds,
+      calibration: { instrumentNo, regNo, periodKey: period?.key ?? periodKey },
     })
   }
   return checks

@@ -15,6 +15,9 @@
       </div>
     </header>
 
+    <!-- 仪器登记页：按编号/登记号办理检定到期待办（同名设备以编号区分） -->
+    <CalibrationDesk v-if="meta.key === 'instrument'" embedded />
+
     <div class="stat-row">
       <article v-for="item in stats" :key="item.label" class="stat-card">
         <span class="stat-label">{{ item.label }}</span>
@@ -165,15 +168,28 @@
             <p class="check-meta" v-if="check.affectedRowIds.length">
               影响 {{ check.affectedRowIds.length }} 条 {{ check.targetModule }} 记录
             </p>
+            <button
+              v-if="check.calibration"
+              class="link check-cal-link"
+              type="button"
+              :data-testid="`cross-open-cal-${check.calibration.instrumentNo}`"
+              @click="openCalibrationTodo(check.calibration)"
+            >
+              按编号 {{ check.calibration.instrumentNo }} 打开检定待办 / 到期列表 →
+            </button>
           </article>
         </div>
       </div>
     </section>
+
+    <!-- 正式分析页底部：仪器检定状态锚点（384 条分析长列表之后） -->
+    <InstrumentCalibrationSection v-if="meta.key === 'analysis'" />
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 
 import {
   createEntry,
@@ -185,19 +201,24 @@ import {
 import type { EntryRow } from '@/data/types'
 import {
   type CrossFlowAction,
+  type CrossFlowCheckCalibrationRef,
   type CrossFlowResult,
   applyCrossModuleMark,
   getCrossFlowActions,
   runAllChecks,
 } from '@/domain/cross-module'
+import CalibrationDesk from '@/components/CalibrationDesk.vue'
+import InstrumentCalibrationSection from '@/components/InstrumentCalibrationSection.vue'
 
 const props = defineProps<{ moduleKey: string }>()
+const router = useRouter()
 const meta = moduleMeta(props.moduleKey)
 const rows = ref<EntryRow[]>([])
 const total = ref(0)
 const errorMessage = ref('')
 const filters = ref<Record<string, string>>({})
-const filterFields = meta.fields.slice(0, 3)
+// 仪器登记页额外暴露「登记编号」检索，支持用精确登记号筛到设备
+const filterFields = computed(() => (props.moduleKey === 'instrument' ? meta.fields : meta.fields.slice(0, 3)))
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
@@ -234,6 +255,13 @@ function runSingleCrossCheck(action: CrossFlowAction) {
 function clearCrossResult() {
   crossResult.value = null
   crossMarkResult.value = { marked: 0, byModule: {} }
+}
+
+function openCalibrationTodo(ref: CrossFlowCheckCalibrationRef) {
+  void router.push({
+    path: '/calibration',
+    query: { q: ref.regNo || ref.instrumentNo, period: ref.periodKey },
+  })
 }
 
 function applyCrossMark() {

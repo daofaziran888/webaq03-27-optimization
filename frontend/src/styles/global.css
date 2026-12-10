@@ -253,3 +253,157 @@ h2 {
 }
 .status-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .legend-item { background: #eef2f7; border-radius: 999px; padding: 2px 10px; }
+
+/* =====================================================
+   仪器检定状态 / 编号化复核工作台
+   ===================================================== */
+.cal-desk {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  box-shadow: 0 1px 2px rgb(25 46 39 / 4%);
+}
+.cal-desk.embedded { margin-top: 4px; }
+.cal-desk-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cal-desk-title { margin: 0; font-size: 20px; letter-spacing: -0.01em; color: #163e32; }
+.cal-desk-title.embedded-title { font-size: 18px; }
+.cal-desk-desc { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 640px; }
+.cal-query-bar {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+  margin: 14px 0 4px; padding: 12px; background: #f4f8f4; border: 1px solid var(--border); border-radius: 10px;
+}
+.cal-query-field { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.cal-query-field input {
+  font: inherit; font-size: 14px; border: 1px solid #9eafa4; border-radius: 6px; padding: 9px 10px; min-height: 40px; width: 100%;
+}
+.cal-toast { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: #dce9cc; color: #163e32; font-size: 13px; }
+.cal-status-card {
+  margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: #fbfdfb;
+}
+.cal-device-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.cal-device-no { font-size: 22px; font-family: "IBM Plex Mono", monospace; color: #175849; }
+.cal-device-name { font-size: 14px; font-weight: 600; color: #192e27; }
+.cal-device-reg { font-size: 12px; color: var(--muted); }
+.cal-device-note { margin: 6px 0 10px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.cal-period-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.cal-period-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fff; }
+.cal-period-card.status-已过期 { border-color: #e3a39c; background: #fdf6f5; }
+.cal-period-card.status-即将到期 { border-color: #e6c884; background: #fdf8ec; }
+.cal-period-card.status-有效 { border-color: #b9d3b4; background: #f6faf4; }
+.cal-period-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.cal-period-no { font-weight: 700; font-size: 13px; color: #163e32; }
+.cal-period-meta { display: grid; grid-template-columns: 72px 1fr; gap: 4px 8px; margin: 0; font-size: 12px; line-height: 1.55; }
+.cal-period-meta dt { color: var(--muted); }
+.cal-period-meta dd { margin: 0; color: #192e27; word-break: break-all; }
+.cal-basis-text { color: #33483f; }
+.cal-period-actions { margin-top: 10px; }
+.cal-device-summary { margin-top: 10px; font-size: 12px; color: var(--muted); }
+.cal-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; line-height: 1.6; white-space: nowrap; }
+.cal-badge.ok { background: #dce9cc; color: #163e32; }
+.cal-badge.bad { background: #fde2e0; color: #b42318; }
+.cal-badge.warn { background: #fdf0d5; color: #8a5a00; }
+.cal-empty { margin: 8px 0; font-size: 13px; color: var(--muted); }
+.cal-section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; }
+.cal-section-head h3 { margin: 0; font-size: 17px; color: #163e32; }
+.cal-check-time { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+.cal-expiry-items { display: flex; flex-direction: column; gap: 10px; }
+.cal-expiry-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fff;
+}
+.cal-expiry-item.active { border-color: #175849; box-shadow: 0 0 0 2px rgb(23 88 73 / 12%); }
+.cal-expiry-main { flex: 1 1 320px; min-width: 0; }
+.cal-expiry-title { font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.cal-expiry-title strong { font-family: "IBM Plex Mono", monospace; font-size: 16px; color: #175849; }
+.cal-expiry-name { color: #33483f; }
+.cal-period-tag { background: #eef2f7; border-radius: 6px; padding: 1px 8px; font-size: 12px; color: #344e40; }
+.cal-expiry-meta { margin-top: 4px; font-size: 12px; color: var(--muted); line-height: 1.6; word-break: break-all; }
+.cal-expiry-scope { margin-top: 4px; font-size: 12px; color: #8a5a00; }
+.cal-unresolved { font-size: 12px; color: #8a5a00; }
+.cal-todo { margin-top: 18px; border-top: 2px solid #dce9cc; padding-top: 14px; }
+.cal-todo-head h3 { font-size: 17px; }
+.cal-todo-sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.cal-acceptance-card {
+  margin: 12px 0; padding: 12px 14px; border-radius: 10px; background: #f4f8f4; border: 1px dashed #9eafa4;
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+}
+.cal-acceptance-line { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; }
+.cal-acc-id { font-weight: 700; font-family: "IBM Plex Mono", monospace; color: #175849; }
+.cal-acceptance-empty { margin: 0; font-size: 13px; color: var(--muted); }
+.cal-claim-by-no {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+  background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px;
+}
+.cal-claim-by-no label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); flex: 1 1 200px; }
+.cal-claim-by-no input, .cal-claim-by-no select {
+  font: inherit; font-size: 13px; border: 1px solid #9eafa4; border-radius: 6px; padding: 8px; min-height: 40px;
+}
+.cal-case-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; background: #fff; }
+.cal-case-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 10px; }
+.cal-case-head h4 { margin: 0; font-size: 15px; color: #163e32; font-family: "IBM Plex Mono", monospace; }
+.cal-case-sample, .cal-case-count { font-size: 12px; color: var(--muted); }
+.cal-reading-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+.cal-reading-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 640px; }
+.cal-reading-table th, .cal-reading-table td { border-bottom: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+.cal-reading-table th { background: #e6ede7; color: #344e40; white-space: nowrap; }
+.cal-reading-table tr.reading-expired td { background: #fdf6f5; }
+.cal-reading-value { font-family: "IBM Plex Mono", monospace; font-weight: 700; }
+.cal-siblings { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 10px; font-size: 12px; }
+.cal-siblings-label { color: var(--muted); }
+.cal-sibling-link { font-size: 12px; white-space: nowrap; }
+.cal-claim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cal-claim-note { margin-top: 10px; border-left: 3px solid #175849; background: #f4f8f4; border-radius: 0 8px 8px 0; padding: 10px 12px; }
+.cal-claim-note-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.cal-claim-explanation { margin: 6px 0 0; font-size: 12.5px; line-height: 1.7; color: #33483f; }
+.cal-claim-conclusion { margin: 6px 0 0; font-size: 12.5px; color: #163e32; }
+.cal-desk-foot { margin-top: 6px; text-align: right; }
+.cal-reset-link { font-size: 12px; color: var(--muted); text-decoration: underline; }
+.cal-modal { width: min(620px, 100%); }
+.cal-modal-tip { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin: 0 0 12px; }
+.cal-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cal-recheck-modal { width: min(680px, 100%); }
+.cal-recheck-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.cal-recheck-head h3 { margin: 0; }
+.cal-recheck-detail p { font-size: 13px; line-height: 1.7; margin: 6px 0; }
+.cal-recheck-reading { padding: 6px 8px; background: #f4f8f4; border-radius: 6px; margin: 6px 0 !important; }
+.cal-conclusion-form { margin-top: 12px; }
+.cal-conclusion-form textarea { width: 100%; border: 1px solid #9eafa4; border-radius: 6px; padding: 8px; font: inherit; resize: vertical; }
+.cal-recheck-record { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+.cal-recheck-record-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 13px; }
+.check-cal-link { margin-top: 6px; font-size: 13px; font-weight: 600; }
+
+/* 正式分析页底部的仪器检定状态锚点区块 */
+.cal-status-section {
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+.cal-status-section-head h3.cal-anchor-title {
+  margin: 0;
+  font-size: 20px;
+  color: #163e32;
+  letter-spacing: -0.01em;
+}
+.cal-anchor-sub { margin: 6px 0 12px; font-size: 13px; color: var(--muted); line-height: 1.6; }
+.cal-status-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.cal-status-tile { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
+.cal-status-tile.is-expired { border-color: #e3a39c; background: #fdf6f5; }
+.cal-tile-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.cal-tile-no { font-family: "IBM Plex Mono", monospace; font-size: 18px; color: #175849; }
+.cal-tile-name { font-size: 13px; font-weight: 600; }
+.cal-tile-meta { font-size: 12px; color: var(--muted); line-height: 1.6; word-break: break-all; }
+.cal-tile-count { font-size: 12.5px; color: #8a5a00; }
+.cal-tile-link { align-self: flex-start; margin-top: 4px; }
+.cal-status-ok { background: #f6faf4; border: 1px solid #b9d3b4; border-radius: 10px; padding: 14px; font-size: 13px; color: #163e32; }
+.cal-status-hint { margin-top: 12px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+@media (max-width: 720px) {
+  .cal-desk { padding: 12px; }
+  .cal-form-row { grid-template-columns: 1fr; }
+  .cal-claim-by-no label { flex-basis: 100%; }
+  .cal-expiry-item { flex-direction: column; align-items: stretch; }
+  .cal-expiry-item .btn { width: 100%; }
+}
+
